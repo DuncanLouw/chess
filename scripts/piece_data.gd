@@ -7,8 +7,8 @@ extends RefCounted
 var id := -1              # unique number in this game, given by GameState.create_piece()
 var type: String          # "king", "rook", ... (from the variant's piece_names)
 var side: int             # index into variant.sides: 0 = white, 1 = black in standard chess
-var has_moved := false    # needed later for castling and the pawn's double first move
-var recently_moved := false    # needed later for en passant
+var has_moved := false    # for castling and the pawn's double first move
+var recently_double_moved := false    # true after a pawn's two-square move, until its side moves again (en passant)
 
 
 # _init runs when you write PieceData.new(...), so a piece always starts with a type and side.

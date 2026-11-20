@@ -1,10 +1,14 @@
 class_name Move
 extends RefCounted
 ## One possible move: the square a piece moves from, and the square it moves to.
-## Special moves (castling, en passant, promotion) will add extra information here later.
+## Special moves list their extra effects, so apply_move doesn't need to know what they are.
 
 var from: Vector2i
 var to: Vector2i
+
+# Extra things this move does besides moving the piece (empty for most moves)
+var extra_moves: Array[Move] = []          # other pieces that move too (castling: the rook)
+var extra_captures: Array[Vector2i] = []   # squares that get emptied too (en passant: the pawn)
 
 # The change record, filled in by GameState.play_move() once the move is played.
 # `changes` has one entry per square the move changed: a normal move gives two

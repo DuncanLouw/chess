@@ -42,9 +42,16 @@ func _draw() -> void:
 
 	# Where it can go: a dot on empty squares, a tinted square where it can capture.
 	# Everything drawn in _draw() appears under the pieces, so the tint shows around the piece.
+	var mover: PieceData = shown_state.squares.get(selected_square)
 	for move in shown_moves:
-		if shown_state.squares.get(move.to) != null:
+		var target: PieceData = shown_state.squares.get(move.to)
+		var is_capture := (target != null and target.side != mover.side) or not move.extra_captures.is_empty()
+		if is_capture:
 			draw_rect(square_to_rect(move.to), capture_color)
+		elif target != null:
+			# A move onto your own piece (castling onto the rook's square): a dot would
+			# be hidden under the piece, so the whole square is tinted instead
+			draw_rect(square_to_rect(move.to), move_color)
 		else:
 			draw_circle(square_to_position(move.to), SQUARE_SIZE * 0.15, move_color)
 
