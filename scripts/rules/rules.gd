@@ -25,7 +25,9 @@ const PAWN_MOVES = [Vector2i.UP]
 const PAWN_CAPTURE = [Vector2i(1,-1), Vector2i(-1,-1)]
 const SIDEWAYS = [Vector2i.LEFT, Vector2i.RIGHT]
 
-# Where the piece on `from` could move, ignoring check (check comes in a later step)
+# Where the piece on `from` could move, ignoring check. Attack detection (is_in_check)
+# uses this for the enemy's pieces, so it must never ask about check itself.
+# Castling isn't here: it depends on check, so get_legal_moves adds it.
 func get_piece_moves(state: GameState, from: Vector2i) -> Array[Move]:
 	var moves: Array[Move] = []
 	var piece: PieceData = state.squares.get(from)
@@ -40,7 +42,6 @@ func get_piece_moves(state: GameState, from: Vector2i) -> Array[Move]:
 			moves = _slide_moves(state, from, ALL_DIRECTIONS)
 		PieceNames.KING:
 			moves = _step_moves(state, from, ALL_DIRECTIONS)
-			moves.append_array(_castling_moves(state, from, SIDEWAYS))
 		PieceNames.KNIGHT:
 			moves = _step_moves(state, from, KNIGHT_JUMPS)
 		PieceNames.PAWN:
@@ -51,11 +52,57 @@ func get_piece_moves(state: GameState, from: Vector2i) -> Array[Move]:
 	return moves
 
 
-# The moves the player may actually make. For now that's every piece move;
-# the check step will remove moves that leave your own king attacked.
+# The moves the player may actually make: the piece's moves (plus castling for a king),
+# minus every move that would leave the player's own king attacked.
 func get_legal_moves(state: GameState, from: Vector2i) -> Array[Move]:
-	return get_piece_moves(state, from)
+	var moves := get_piece_moves(state, from)
+	var legal_moves : Array[Move] = []
+	
+	var piece: PieceData = state.squares.get(from)
+	if piece != null and piece.type == PieceNames.KING:    # only the king castles
+		moves.append_array(_castling_moves(state, from, SIDEWAYS))
+	
+	# Try every move and keep the ones that don't leave the king attacked
+	for move in moves:
+		if _leaves_king_safe(state, move):
+			legal_moves.append(move)
+	return legal_moves
 
+# Whether `side`'s king is attacked: does any enemy piece have a move onto its square?
+# Uses get_piece_moves, never get_legal_moves: asking whether the enemy's moves are legal
+# would ask about check again, forever. (A pinned enemy piece still gives check, too.)
+func is_in_check(state: GameState, side: int) -> bool:
+	var enemy_squares : Array[Vector2i] = []
+	var found_king := false
+	var king_square : Vector2i
+	for square in state.squares:
+		var piece : PieceData = state.squares[square]
+		if piece != null:
+			if piece.side != side:
+				enemy_squares.append(square)
+			elif piece.type == PieceNames.KING:
+				king_square = square
+				found_king = true
+	if !found_king:
+		push_error("No king Found")
+		return false    # no king can't be in check (a variant without kings needs its own rules)
+	for square in enemy_squares:
+		var moves := get_piece_moves(state, square)
+		for move in moves:
+			if move.to == king_square:
+				return true
+	return false
+
+# Plays the move on the real state, asks whether the mover's king is attacked, and puts
+# everything back with the snapshot. Not with play_move + undo: play_move would drop
+# the undone moves, so clicking a piece after undoing would wipe out redo.
+func _leaves_king_safe(state: GameState, move: Move) -> bool:
+	var snapshot := state.take_snapshot()
+	var side := state.squares[move.from].side    # before apply_move: afterwards move.from is empty
+	apply_move(state, move)
+	var is_king_safe := not is_in_check(state, side)
+	state.restore_snapshot(snapshot)
+	return is_king_safe
 
 # Plays a move by changing the state. A piece on the target square is
 # captured simply by being replaced. The move's extra_moves (castling's rook) and
@@ -154,8 +201,10 @@ func _step_moves(
 
 # Castling: the king moves 2 squares towards one of its own rooks, and that rook
 # lands next to the king, on the square the king crossed. Both must not have moved,
-# and every square between them must be empty (FIDE Laws of Chess, article 3.8).
-# Step 4 (check) adds: the king may not be in check, or cross or land on an attacked square.
+# every square between them must be empty, and the king may not be in check or cross
+# or land on an attacked square (FIDE Laws of Chess, article 3.8).
+# Only call this from get_legal_moves: it asks about check, so calling it from
+# get_piece_moves would loop forever through the enemy king's castling.
 func _castling_moves(
 	state: GameState,
 	from: Vector2i,
@@ -163,7 +212,7 @@ func _castling_moves(
 ) -> Array[Move]:
 	var moves: Array[Move] = []
 	var piece: PieceData = state.squares[from]
-	if piece.has_moved:
+	if piece.has_moved or is_in_check(state, piece.side):
 		return moves
 	var forward: Vector2i = state.sides[piece.side].forward
 	for direction: Vector2i in directions:
@@ -182,6 +231,11 @@ func _castling_moves(
 					move.extra_moves.append(Move.new(target, from + new_direction))
 					moves.append(move)
 				break    # the first piece found blocks the rest of this direction
+			# The square the king crosses may not be attacked: put the king there alone and
+			# ask. (Its landing square is checked by get_legal_moves' normal filter.)
+			# `distance <= 1` comes first, so the slow test only runs for that one square.
+			if distance <= 1 and !_leaves_king_safe(state, Move.new(from, target)):
+				break
 			target += new_direction
 			distance += 1
 	return moves

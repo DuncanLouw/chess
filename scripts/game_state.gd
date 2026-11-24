@@ -115,6 +115,14 @@ func take_snapshot() -> Snapshot:
 	return snapshot
 
 
+# Puts the state back exactly as it was when the snapshot was taken. For trying a move
+# and taking it back without touching the history (check detection).
+func restore_snapshot(snapshot: Snapshot) -> void:
+	for square: Vector2i in snapshot.squares:
+		_put_piece(square, snapshot.squares[square])
+	turn = snapshot.turn
+
+
 # Every square that's different from the snapshot: a different piece (or empty on one
 # side), or the same piece with any value changed (like has_moved)
 func _find_changes(before: Snapshot) -> Array[SquareChange]:
