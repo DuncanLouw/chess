@@ -11,6 +11,14 @@ enum CaptureRule {
 	CAPTURE_ONLY,       # the pawn's diagonal: enemy pieces only
 }
 
+# How the game stands for the side whose turn it is (see get_game_status)
+enum GameStatus {
+	PLAYING,      # not in check, and has a legal move
+	CHECK,        # in check, but has a move that gets out of it
+	CHECKMATE,    # in check, and no legal move: that side has lost
+	STALEMATE,    # not in check, but no legal move either: a draw
+}
+
 # For _slide_moves: no maximum distance, keep going until something stops it
 const UNLIMITED := -1
 
@@ -24,6 +32,7 @@ const KNIGHT_JUMPS = [Vector2i(1,2), Vector2i(1,-2), Vector2i(-1,2), Vector2i(-1
 const PAWN_MOVES = [Vector2i.UP]
 const PAWN_CAPTURE = [Vector2i(1,-1), Vector2i(-1,-1)]
 const SIDEWAYS = [Vector2i.LEFT, Vector2i.RIGHT]
+
 
 # Where the piece on `from` could move, ignoring check. Attack detection (is_in_check)
 # uses this for the enemy's pieces, so it must never ask about check itself.
@@ -68,6 +77,7 @@ func get_legal_moves(state: GameState, from: Vector2i) -> Array[Move]:
 			legal_moves.append(move)
 	return legal_moves
 
+
 # Whether `side`'s king is attacked: does any enemy piece have a move onto its square?
 # Uses get_piece_moves, never get_legal_moves: asking whether the enemy's moves are legal
 # would ask about check again, forever. (A pinned enemy piece still gives check, too.)
@@ -83,7 +93,7 @@ func is_in_check(state: GameState, side: int) -> bool:
 			elif piece.type == PieceNames.KING:
 				king_square = square
 				found_king = true
-	if !found_king:
+	if not found_king:
 		push_error("No king Found")
 		return false    # no king can't be in check (a variant without kings needs its own rules)
 	for square in enemy_squares:
@@ -92,6 +102,7 @@ func is_in_check(state: GameState, side: int) -> bool:
 			if move.to == king_square:
 				return true
 	return false
+
 
 # Plays the move on the real state, asks whether the mover's king is attacked, and puts
 # everything back with the snapshot. Not with play_move + undo: play_move would drop
@@ -103,6 +114,38 @@ func _leaves_king_safe(state: GameState, move: Move) -> bool:
 	var is_king_safe := not is_in_check(state, side)
 	state.restore_snapshot(snapshot)
 	return is_king_safe
+
+
+# Whether `side` can make at least one legal move. It stops at the first piece that can,
+# so it's quick in normal positions; only a checkmate or stalemate tries every piece.
+func has_a_legal_move(state: GameState, side: int) -> bool:
+	for square in state.squares:
+		var piece : PieceData = state.squares[square]
+		if piece != null and piece.side == side:
+			var moves := get_legal_moves(state, square)
+			if not moves.is_empty():
+				return true
+	return false
+
+
+# How the game stands for the side whose turn it is. main.gd calls this after every
+# move, undo and redo. Variants that end differently (4-player, King of the Hill)
+# override it.
+func get_game_status(state: GameState) -> GameStatus:
+	var is_current_side_in_check := is_in_check(state, state.turn)
+	var no_legal_moves := not has_a_legal_move(state, state.turn)
+	# Each `true` is one thing wrong, so the patterns read from nothing wrong
+	# ([false, false], still playing) to both wrong ([true, true], checkmate), with
+	# check and stalemate in between. That's why this is no_legal_moves, not can_move.
+	match [is_current_side_in_check, no_legal_moves]:
+		[true, true]:
+			return GameStatus.CHECKMATE
+		[true, false]:
+			return GameStatus.CHECK
+		[false, true]:
+			return GameStatus.STALEMATE
+	return GameStatus.PLAYING    # [false, false]
+
 
 # Plays a move by changing the state. A piece on the target square is
 # captured simply by being replaced. The move's extra_moves (castling's rook) and
@@ -234,7 +277,7 @@ func _castling_moves(
 			# The square the king crosses may not be attacked: put the king there alone and
 			# ask. (Its landing square is checked by get_legal_moves' normal filter.)
 			# `distance <= 1` comes first, so the slow test only runs for that one square.
-			if distance <= 1 and !_leaves_king_safe(state, Move.new(from, target)):
+			if distance <= 1 and not _leaves_king_safe(state, Move.new(from, target)):
 				break
 			target += new_direction
 			distance += 1
@@ -275,6 +318,7 @@ func _can_land(piece: PieceData, other: PieceData, capture_rule: CaptureRule) ->
 	if other == null:
 		return capture_rule != CaptureRule.CAPTURE_ONLY
 	return other.side != piece.side and capture_rule != CaptureRule.MOVE_ONLY
+
 
 # Turns a pattern written for white (forward = up) to face `forward`:
 # a quarter turn for a side moving left or right, a half turn for one moving down

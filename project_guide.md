@@ -404,7 +404,10 @@ Piece letters use standard chess notation: **K** king, **Q** queen, **R** rook, 
          .. .. .. .. wB .. .. ..
          wR .. .. .. wK .. .. wR
          ```
-  5. **Castling: done 20 Nov** (check part 24 Nov), then promotion, checkmate and stalemate
+  5. **Castling: done 20 Nov** (check part 24 Nov). **Checkmate and stalemate: written 25 Nov** (my rules code; Claude added comments and the `main.gd` part on request). Then promotion.
+     - [ ] Fill in each side's **Display Name** in the Inspector (`standard.tres` → Sides → expand each side → Display Name: White / Black, and the test variants). Empty = the letter is shown. (25 Nov: I made `scripts/config/side_names.gd` with `const w = "white"` / `const b = "black"` instead. Claude's view: side names are only shown to players and differ per variant (4-player colours, a fantasy variant's armies), and one letter can mean different sides in different variants, so they belong in each variant's data like `display_name`. `PieceNames` is different: the code compares piece types against those constants. A constant also can't easily be looked up by a letter from data. To decide; if `display_name` wins, delete `side_names.gd`.)
+     - [x] Tested with F5 (25 Nov): check, checkmate and stalemate all show and work.
+     - [ ] **Reset button** (25 Nov, my idea): the old Refresh button became `ResetButton` (a new Refresh button sits top right), but its `pressed` signal still goes to `_on_refresh_button_pressed`. Needs `_on_reset_button_pressed` in `main.gd` (deselect, `state.load_layout(variant)`, `board.show_state(...)`, `_update_status()`), then in the Node tab: disconnect the old connection and connect `pressed` to the new function.
      - [x] Tested with F5 (20 Nov): works, including undo and redo; moving the king or rook and putting it back still blocks castling, and en passant is gone after one round. What was checked: castle short and long for white and black; castling is gone after the king or that rook has moved (and comes back on undo); no castling with a piece in between. En passant: right after a black double step next to a white pawn, the white pawn can take it (red square, the black pawn disappears); one move later it can't any more. Undo and redo both.
      - **Castling notes (20 Nov):**
        - **Special moves describe their extra effects on the Move** instead of a `SpecialMove` enum: `var extra_moves: Array[Move] = []` (other pieces that move too: castling's rook) and `var extra_captures: Array[Vector2i] = []` (squares that get emptied too: en passant's pawn) in `move.gd` (built). `apply_move` moves the main piece and every extra move together with `_move_pieces`, which **picks them all up first and then puts them down**, so the order doesn't matter and a piece can land where another just left (and every moved piece gets `has_moved`). Then it empties each extra capture square. It never needs to know the move was "castling", and atomic chess can reuse `extra_captures` for its explosion. Promotion is the one different effect (a `promote_to` piece type), and a `kind` enum can still be added later if notation or sounds need it.
@@ -420,6 +423,27 @@ Piece letters use standard chess notation: **K** king, **Q** queen, **R** rook, 
        - In Rules (variants change it: 4-player eliminates a player instead of ending the game, King of the Hill also wins on the centre), as e.g. `get_result(state)`. A real enum fits: `enum Result { PLAYING, CHECKMATE, STALEMATE }`.
        - When it isn't `PLAYING`: `main.gd` stops accepting moves (undo still works) and shows the result (a Label).
        - Later draw rules: 50 moves without a capture or pawn move, threefold repetition, insufficient material.
+       - **Built (25 Nov):** `enum GameStatus { PLAYING, CHECK, CHECKMATE, STALEMATE }`, `has_a_legal_move(state, side)` (stops at the first piece with a legal move) and `get_game_status(state)`, which matches on `[is_current_side_in_check, no_legal_moves]`. `CHECK` as its own state lets the screen say "Check" (or tint the king's square later).
+         - `moves != []` became `not moves.is_empty()` (clearer, and doesn't depend on how a typed array compares to an untyped `[]`). The `match` on an array pattern works; an `if` version would be `if no_legal_moves: return CHECKMATE if in_check else STALEMATE`, then `return CHECK if in_check else PLAYING`.
+         - Names: `GameStatus` instead of `BoardGameState` (too close to the `GameState` class) and `has_a_legal_move`. **Keeping `no_legal_moves` (my reason):** in the `match`, each `true` is one thing wrong, so `[false, false]` (playing) and `[true, true]` (checkmate) sit at opposite ends, with check and stalemate in between. With `can_move`, opposite results would differ only by word order.
+         - **In `main.gd`:** `_update_status()` runs at the start and after every move, undo and redo. It stores `status`, and sets the `GameStatus` label's `text` ("White to move", "White is in check", "Checkmate! White loses", "Stalemate: a draw"). Clicks do nothing while the status is `CHECKMATE` or `STALEMATE`; undo and redo still work. Side names come from the new `Side.display_name` (the letter if empty). "Loses" instead of "the other side wins", because who wins depends on the variant (4-player).
+         - Test layouts: **checkmate** (white plays Ra8: back-rank mate) and **stalemate** (white plays Qb6: the black king has no safe square but isn't in check):
+           ```
+           checkmate:                  stalemate:
+           .. .. .. .. .. .. .. bK     bK .. .. .. .. .. .. ..
+           .. .. .. .. .. .. bP bP     .. .. .. .. .. .. .. ..
+           .. .. .. .. .. .. .. ..     .. .. .. .. .. .. .. ..
+           .. .. .. .. .. .. .. ..     .. .. .. .. .. .. .. ..
+           .. .. .. .. .. .. .. ..     .. .. .. .. .. .. .. ..
+           .. .. .. .. .. .. .. ..     .. .. .. .. .. .. .. ..
+           .. .. .. .. .. .. .. ..     .. .. .. .. .. .. .. ..
+           wR .. .. .. .. .. wK ..     .. wQ .. .. wK .. .. ..
+           ```
+  5b. **Draw the board from `state.squares` instead of 8 × 8** (my idea, 25 Nov), so boards of any size and shape (`xx` squares, 4-player) draw correctly. Then try other variants. Commit plan: first commit checkmate + Reset, then this as its own commit, then each new variant as its own commit.
+     - In `board.gd` `_draw`: loop over `shown_state.squares` (the keys are the squares) instead of `for col in 8` / `for row in 8`; the colour comes from `(square.x + square.y) % 2`.
+     - `_draw` can run before any state has been shown (when the Board enters the scene), so start it with `if shown_state == null: return` (the highlights below it already use `shown_state`).
+     - `show_state` should call `queue_redraw()`, so a new layout (start, Reset, another variant) redraws its squares. `update_pieces` doesn't need it: moves never change which squares exist.
+     - Bigger boards don't fit yet: 14 × 14 squares × 100 px = 1400 px, taller than the 1080 px screen. Scaling and centring the board is the open "board still at (0, 0)" item.
 - [ ] Real art: king, rook, pawn, bishop and knight done. Queen in progress
 - [x] `piece_scale` (default 0.9) on Board, applied when placing pieces. Later: a player setting
 - [ ] Decide: same height for every piece, or keep relative sizes (see "Piece sizes compared to each other")
@@ -482,6 +506,7 @@ Things that tripped me up, so I don't repeat them.
 - **`property = null` lines in a .tscn** appear when a scene is saved while one of its scripts has an error (Godot can't read the defaults). Fix: select the node, click the revert arrow (↺) next to the affected properties in the Inspector, and save the scene.
 - **Local vs member variables:** a `var` inside a function is created fresh on every call and thrown away afterwards. Data that must stay (like a dictionary) is a member variable, declared at the top of the script outside any function. (Godot's "singletons" are Autoloads, global nodes; not needed here.)
 - A typed `String` can never be `null`. For a dictionary key that might be missing, use `.get(key, "")` and check for `""`, or check `.has(key)` first.
+- **Write `not`, `and`, `or`, not `!`, `&&`, `||`.** The GDScript style guide says to prefer the plain English versions, "as they are the most accessible". Brackets can make long conditions clearer: `if (foo and bar) or not baz:`.
 - **Don't overwrite a variable you still need.** `x = ...` followed by `y = ... x ...` uses the *new* `x`. When several new values are worked out from the old ones, put them in new variables first (`new_x`, `new_y`).
 - **`Vector2i` has `.x` and `.y`**, which read better than `vec[0]` / `vec[1]`. Give such variables a type (`var x: int = vec.x`, or `:=`) so Godot catches mistakes.
 - **Inkscape's page is only a window.** The importer takes every shape in the file, even ones off the page, and "Plain SVG" doesn't remove them. Export with Export Selected Only (area: Page) instead.
