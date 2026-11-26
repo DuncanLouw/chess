@@ -7,7 +7,7 @@ var rules: Rules
 var legal_moves: Array[Move] = []    # the selected piece's moves (empty when nothing is selected)
 var status := Rules.GameStatus.PLAYING    # updated after every move, undo and redo
 
-@onready var board: Board = $Board    # the Board node, fetched once the scene is ready
+@onready var board: Board = $BoardArea/Board    # the Board node, fetched once the scene is ready
 @onready var status_label: Label = $GameStatus    # shows whose turn it is, check, checkmate, ...
 
 

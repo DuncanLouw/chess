@@ -47,14 +47,17 @@ arcs = Array[ExtResource("6_5vw27")]([SubResource("Resource_ycdy4"), SubResource
 script = ExtResource("1_1bvp3")
 variant = ExtResource("2_272bh")
 
-[node name="Container" type="Container" parent="." unique_id=170816116]
+[node name="BoardArea" type="Control" parent="." unique_id=1070730701]
+layout_mode = 3
+anchors_preset = 0
 offset_right = 1080.0
 offset_bottom = 1080.0
+mouse_filter = 2
 
-[node name="Board" type="Node2D" parent="." unique_id=9588321]
+[node name="Board" type="Node2D" parent="BoardArea" unique_id=9588321]
 script = ExtResource("2_lquwl")
 
-[node name="Pieces" type="Node2D" parent="Board" unique_id=343556842]
+[node name="Pieces" type="Node2D" parent="BoardArea/Board" unique_id=343556842]
 
 [node name="ResetButton" type="Button" parent="." unique_id=1802244722]
 offset_left = 1159.0
@@ -316,12 +319,14 @@ polygon = PackedVector2Array(-10.67617, 34.69151, -4.17857, 34.69151, -4.17857, 
 metadata/_edit_lock_ = true
 
 [node name="GameStatus" type="Label" parent="." unique_id=1902382155]
-offset_left = 1162.0
+offset_left = 1080.0
 offset_top = 579.0
 offset_right = 1920.0
 offset_bottom = 1077.0
 theme_override_font_sizes/font_size = 100
 text = "Normal"
+horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 3
 
 [connection signal="pressed" from="ResetButton" to="." method="_on_reset_button_pressed"]
