@@ -329,7 +329,24 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
+[node name="VariantMenu" type="OptionButton" parent="." unique_id=1185809409]
+offset_left = 1159.0
+offset_top = 300.0
+offset_right = 1452.0
+offset_bottom = 353.0
+theme_override_font_sizes/font_size = 32
+
+[node name="PromotionMenu" type="OptionButton" parent="." unique_id=412585110]
+visible = false
+offset_left = 1159.0
+offset_top = 400.0
+offset_right = 1452.0
+offset_bottom = 453.0
+theme_override_font_sizes/font_size = 32
+
 [connection signal="pressed" from="ResetButton" to="." method="_on_reset_button_pressed"]
 [connection signal="pressed" from="RefreshButton" to="." method="_on_refresh_button_pressed"]
 [connection signal="pressed" from="UndoButton" to="." method="_on_undo_button_pressed"]
 [connection signal="pressed" from="RedoButton" to="." method="_on_redo_button_pressed"]
+[connection signal="item_selected" from="VariantMenu" to="." method="_on_variant_menu_item_selected"]
+[connection signal="item_selected" from="PromotionMenu" to="." method="_on_promotion_menu_item_selected"]

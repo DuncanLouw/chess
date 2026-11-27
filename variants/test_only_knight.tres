@@ -25,7 +25,7 @@ metadata/_custom_type_script = "uid://ba1upaondn2ys"
 [resource]
 script = ExtResource("2_vxada")
 rules = SubResource("Resource_qamoo")
-display_name = "Only Knights"
+display_name = "Test Only Knights"
 sides = Array[ExtResource("3_bcgrt")]([SubResource("Resource_ldt34"), SubResource("Resource_m55oj")])
 layout = ".. .. .. .. .. .. bN ..
 .. .. .. .. .. .. .. ..

@@ -25,6 +25,7 @@ metadata/_custom_type_script = "uid://ba1upaondn2ys"
 [resource]
 script = ExtResource("2_egx2x")
 rules = SubResource("Resource_46oa4")
+display_name = "Test Check"
 sides = Array[ExtResource("3_f41to")]([SubResource("Resource_qo8n1"), SubResource("Resource_4ibx0")])
 layout = ".. bK .. .. bR .. .. ..
 .. .. .. .. .. .. .. ..

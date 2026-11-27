@@ -25,7 +25,7 @@ metadata/_custom_type_script = "uid://ba1upaondn2ys"
 [resource]
 script = ExtResource("2_2i1hu")
 rules = SubResource("Resource_qamoo")
-display_name = "No Pawns"
+display_name = "Test No Pawns"
 sides = Array[ExtResource("3_xmel0")]([SubResource("Resource_ldt34"), SubResource("Resource_m55oj")])
 layout = "bR bN bB bQ bK bB bN bR
 .. .. .. .. .. .. .. ..

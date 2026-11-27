@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="ChessVariant" format=3 uid="uid://c5ypqwgvha3hl"]
+
+[ext_resource type="Script" uid="uid://bs82nmtylf5v4" path="res://scripts/rules/rules.gd" id="1_7n2vi"]
+[ext_resource type="Script" uid="uid://bgn2fcmklrhot" path="res://scripts/chess_variant.gd" id="2_tj3y1"]
+[ext_resource type="Script" uid="uid://ba1upaondn2ys" path="res://scripts/side.gd" id="3_163ay"]
+
+[sub_resource type="Resource" id="Resource_46oa4"]
+script = ExtResource("1_7n2vi")
+metadata/_custom_type_script = "uid://bs82nmtylf5v4"
+
+[sub_resource type="Resource" id="Resource_qo8n1"]
+script = ExtResource("3_163ay")
+display_name = "White"
+metadata/_custom_type_script = "uid://ba1upaondn2ys"
+
+[sub_resource type="Resource" id="Resource_r6gxu"]
+script = ExtResource("3_163ay")
+display_name = "Blue"
+letter = "l"
+forward = Vector2i(1, 0)
+fill_color = Color(0, 0, 1, 1)
+outline_color = Color(1, 1, 1, 1)
+metadata/_custom_type_script = "uid://ba1upaondn2ys"
+
+[sub_resource type="Resource" id="Resource_4ibx0"]
+script = ExtResource("3_163ay")
+display_name = "Black"
+letter = "b"
+forward = Vector2i(0, 1)
+fill_color = Color(0, 0, 0, 1)
+outline_color = Color(1, 1, 1, 1)
+metadata/_custom_type_script = "uid://ba1upaondn2ys"
+
+[sub_resource type="Resource" id="Resource_7n2vi"]
+script = ExtResource("3_163ay")
+display_name = "Red"
+letter = "r"
+forward = Vector2i(-1, 0)
+fill_color = Color(1, 0, 0, 1)
+metadata/_custom_type_script = "uid://ba1upaondn2ys"
+
+[resource]
+script = ExtResource("2_tj3y1")
+rules = SubResource("Resource_46oa4")
+display_name = "4 Player Chess"
+sides = Array[ExtResource("3_163ay")]([SubResource("Resource_qo8n1"), SubResource("Resource_r6gxu"), SubResource("Resource_4ibx0"), SubResource("Resource_7n2vi")])
+layout = "xx xx xx bR bN bB bQ bK bB bN bR xx xx xx
+xx xx xx bP bP bP bP bP bP bP bP xx xx xx
+xx xx xx .. .. .. .. .. .. .. .. xx xx xx
+lR lP .. .. .. .. .. .. .. .. .. .. rP rR
+lN lP .. .. .. .. .. .. .. .. .. .. rP rN
+lB lP .. .. .. .. .. .. .. .. .. .. rP rB
+lQ lP .. .. .. .. .. .. .. .. .. .. rP rQ
+lK lP .. .. .. .. .. .. .. .. .. .. rP rK
+lB lP .. .. .. .. .. .. .. .. .. .. rP rB
+lN lP .. .. .. .. .. .. .. .. .. .. rP rN
+lR lP .. .. .. .. .. .. .. .. .. .. rP rR
+xx xx xx .. .. .. .. .. .. .. .. xx xx xx
+xx xx xx wP wP wP wP wP wP wP wP xx xx xx
+xx xx xx wR wN wB wQ wK wB wN wR xx xx xx"
+metadata/_custom_type_script = "uid://bgn2fcmklrhot"
