@@ -33,6 +33,9 @@ const PAWN_MOVES = [Vector2i.UP]
 const PAWN_CAPTURE = [Vector2i(1,-1), Vector2i(-1,-1)]
 const SIDEWAYS = [Vector2i.LEFT, Vector2i.RIGHT]
 
+# The usual order of promotion choices; other piece types a variant has come after these
+const PROMOTION_ORDER = [PieceNames.QUEEN, PieceNames.ROOK, PieceNames.BISHOP, PieceNames.KNIGHT]
+
 
 # Where the piece on `from` could move, ignoring check. Attack detection (is_in_check)
 # uses this for the enemy's pieces, so it must never ask about check itself.
@@ -58,6 +61,7 @@ func get_piece_moves(state: GameState, from: Vector2i) -> Array[Move]:
 			moves = _slide_moves(state, from, PAWN_MOVES, CaptureRule.MOVE_ONLY, max_steps)
 			moves.append_array(_step_moves(state, from, PAWN_CAPTURE, CaptureRule.CAPTURE_ONLY))
 			moves.append_array(_en_passant_moves(state, from, PAWN_CAPTURE))
+			moves = _add_promotions(state, moves, state.sides[piece.side].forward)
 	return moves
 
 
@@ -166,6 +170,13 @@ func apply_move(state: GameState, move: Move) -> void:
 	_move_pieces(state, all_moves)
 	for square in move.extra_captures:
 		state.squares[square] = null
+
+	# Promotion: the pawn is replaced by a new piece (a new PieceData with its own id, made
+	# with create_piece so undo and redo can find it)
+	if move.promote_to != "":
+		var promoted := state.create_piece(move.promote_to, piece.side)
+		promoted.has_moved = true    # so a promoted rook can't castle
+		state.squares[move.to] = promoted
 
 	# A pawn's two-square move can be taken en passant until this side moves again
 	piece.recently_double_moved = piece.type == PieceNames.PAWN and move.to - move.from == forward * 2
@@ -310,6 +321,51 @@ func _en_passant_moves(
 				move.extra_captures.append(pawn_square)
 				moves.append(move)
 	return moves
+
+
+# Promotion: a pawn move that lands on the last square in the pawn's forward direction
+# becomes one move per piece type it can turn into (promote_to). main.gd lets the player pick.
+func _add_promotions(state: GameState, moves: Array[Move], forward: Vector2i) -> Array[Move]:
+	var types := _promotion_types(state)
+	if types.is_empty():
+		return moves    # a variant with nothing to promote to: the pawn stays a pawn
+	var result: Array[Move] = []
+	for move in moves:
+		if not _is_last_square(state, move.to, forward):
+			result.append(move)
+			continue
+		for type in types:
+			var promotion := Move.new(move.from, move.to)
+			promotion.extra_captures.append_array(move.extra_captures)
+			promotion.promote_to = type
+			result.append(promotion)
+	return result
+
+
+# The piece types a pawn can turn into: every piece in the variant except the king and the
+# pawn. Queen, rook, bishop and knight first, then any other types the variant has.
+func _promotion_types(state: GameState) -> Array[String]:
+	var types: Array[String] = []
+	var variant_types := state.piece_names.values()
+	for type: String in PROMOTION_ORDER:
+		if variant_types.has(type):
+			types.append(type)
+	for type: String in variant_types:
+		if type != PieceNames.KING and type != PieceNames.PAWN and not types.has(type):
+			types.append(type)
+	return types
+
+
+# Whether no square of the board lies further ahead of `square` in the `forward` direction,
+# so a pawn there can't go any further. A hole (xx) with squares behind it isn't the end.
+func _is_last_square(state: GameState, square: Vector2i, forward: Vector2i) -> bool:
+	var ahead := square + forward
+	# A board can't be longer than its number of squares, so that's far enough to look
+	for _i in state.squares.size():
+		if state.squares.has(ahead):
+			return false
+		ahead += forward
+	return true
 
 
 # Whether `piece` may end its move on a square holding `other` (null = empty).

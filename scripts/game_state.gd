@@ -15,6 +15,10 @@ var side_count := 0
 # The variant's sides, so the rules can read things like a side's forward direction
 var sides: Array[Side] = []
 
+# The variant's piece types by layout letter ("Q" → "queen"), so the rules know which
+# pieces exist in this variant (a pawn can promote to any of them except king and pawn)
+var piece_names: Dictionary[String, String] = {}
+
 # Every piece made in this game, by id, including captured ones, so undo and redo
 # can find the original object again. Pieces are only made with create_piece().
 var pieces_by_id: Dictionary[int, PieceData] = {}
@@ -46,6 +50,7 @@ func load_layout(variant: ChessVariant) -> void:
 	next_piece_id = 0
 	side_count = variant.sides.size()
 	sides = variant.sides
+	piece_names = variant.piece_names
 	var rows: Array = variant.layout.strip_edges().split("\n", false)
 	for row_num in range(len(rows)):
 		var codes: Array = rows[row_num].split(" ", false)

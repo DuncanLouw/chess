@@ -184,7 +184,13 @@ func _draw_highlights() -> void:
 	draw_rect(square_to_rect(selected_square), selected_color)
 
 	var mover: PieceData = shown_state.squares.get(selected_square)
+	var drawn: Dictionary[Vector2i, bool] = {}    # squares already marked
 	for move in shown_moves:
+		# A promotion gives several moves to the same square (one per piece type): mark it once,
+		# or the see-through colours would stack up and look darker
+		if drawn.has(move.to):
+			continue
+		drawn[move.to] = true
 		var target: PieceData = shown_state.squares.get(move.to)
 		var is_capture := (target != null and target.side != mover.side) or not move.extra_captures.is_empty()
 		if is_capture:
