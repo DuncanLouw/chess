@@ -8,54 +8,54 @@
 script = ExtResource("1_7n2vi")
 metadata/_custom_type_script = "uid://bs82nmtylf5v4"
 
-[sub_resource type="Resource" id="Resource_qo8n1"]
+[sub_resource type="Resource" id="Resource_7n2vi"]
 script = ExtResource("3_163ay")
-display_name = "White"
+display_name = "Red"
+letter = "r"
+fill_color = Color(0.9999973, 0.24499005, 0.19022378, 1)
 metadata/_custom_type_script = "uid://ba1upaondn2ys"
 
 [sub_resource type="Resource" id="Resource_r6gxu"]
 script = ExtResource("3_163ay")
 display_name = "Blue"
-letter = "l"
+letter = "b"
 forward = Vector2i(1, 0)
-fill_color = Color(0, 0, 1, 1)
-outline_color = Color(1, 1, 1, 1)
+fill_color = Color(0.078431375, 0.39215687, 1, 1)
+metadata/_custom_type_script = "uid://ba1upaondn2ys"
+
+[sub_resource type="Resource" id="Resource_qo8n1"]
+script = ExtResource("3_163ay")
+display_name = "Yellow"
+letter = "y"
+forward = Vector2i(0, 1)
+fill_color = Color(1, 1, 0, 1)
 metadata/_custom_type_script = "uid://ba1upaondn2ys"
 
 [sub_resource type="Resource" id="Resource_4ibx0"]
 script = ExtResource("3_163ay")
-display_name = "Black"
-letter = "b"
-forward = Vector2i(0, 1)
-fill_color = Color(0, 0, 0, 1)
-outline_color = Color(1, 1, 1, 1)
-metadata/_custom_type_script = "uid://ba1upaondn2ys"
-
-[sub_resource type="Resource" id="Resource_7n2vi"]
-script = ExtResource("3_163ay")
-display_name = "Red"
-letter = "r"
+display_name = "Green"
+letter = "g"
 forward = Vector2i(-1, 0)
-fill_color = Color(1, 0, 0, 1)
+fill_color = Color(0, 1, 0, 1)
 metadata/_custom_type_script = "uid://ba1upaondn2ys"
 
 [resource]
 script = ExtResource("2_tj3y1")
 rules = SubResource("Resource_46oa4")
-display_name = "4 Player Chess"
-sides = Array[ExtResource("3_163ay")]([SubResource("Resource_qo8n1"), SubResource("Resource_r6gxu"), SubResource("Resource_4ibx0"), SubResource("Resource_7n2vi")])
-layout = "xx xx xx bR bN bB bQ bK bB bN bR xx xx xx
-xx xx xx bP bP bP bP bP bP bP bP xx xx xx
+display_name = "4 Player Chess (2P-Rules)"
+sides = Array[ExtResource("3_163ay")]([SubResource("Resource_7n2vi"), SubResource("Resource_r6gxu"), SubResource("Resource_qo8n1"), SubResource("Resource_4ibx0")])
+layout = "xx xx xx yR yN yB yQ yK yB yN yR xx xx xx
+xx xx xx yP yP yP yP yP yP yP yP xx xx xx
 xx xx xx .. .. .. .. .. .. .. .. xx xx xx
-lR lP .. .. .. .. .. .. .. .. .. .. rP rR
-lN lP .. .. .. .. .. .. .. .. .. .. rP rN
-lB lP .. .. .. .. .. .. .. .. .. .. rP rB
-lQ lP .. .. .. .. .. .. .. .. .. .. rP rQ
-lK lP .. .. .. .. .. .. .. .. .. .. rP rK
-lB lP .. .. .. .. .. .. .. .. .. .. rP rB
-lN lP .. .. .. .. .. .. .. .. .. .. rP rN
-lR lP .. .. .. .. .. .. .. .. .. .. rP rR
+bR bP .. .. .. .. .. .. .. .. .. .. gP gR
+bN bP .. .. .. .. .. .. .. .. .. .. gP gN
+bB bP .. .. .. .. .. .. .. .. .. .. gP gB
+bQ bP .. .. .. .. .. .. .. .. .. .. gP gQ
+bK bP .. .. .. .. .. .. .. .. .. .. gP gK
+bB bP .. .. .. .. .. .. .. .. .. .. gP gB
+bN bP .. .. .. .. .. .. .. .. .. .. gP gN
+bR bP .. .. .. .. .. .. .. .. .. .. gP gR
 xx xx xx .. .. .. .. .. .. .. .. xx xx xx
-xx xx xx wP wP wP wP wP wP wP wP xx xx xx
-xx xx xx wR wN wB wQ wK wB wN wR xx xx xx"
+xx xx xx rP rP rP rP rP rP rP rP xx xx xx
+xx xx xx rR rN rB rQ rK rB rN rR xx xx xx"
 metadata/_custom_type_script = "uid://bgn2fcmklrhot"
