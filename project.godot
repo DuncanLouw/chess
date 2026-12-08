@@ -26,6 +26,7 @@ curved_lines_2d/antialiased_line_2d=false
 [application]
 
 config/name="Chess"
+config/version="0.1.0"
 run/main_scene="uid://b57qqm1eu4yv2"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
