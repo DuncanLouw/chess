@@ -496,6 +496,7 @@ Piece letters use standard chess notation: **K** king, **Q** queen, **R** rook, 
     - [ ] 4. Export both with **Export With Debug off**. On the phone, uninstall the test version first: the same package name with a different signing key won't install over it.
     - [ ] 5. Test the exported builds: the game starts with Standard Chess; the variant menu lists all six variants (the main thing that could differ in an export); moves, castling, en passant, the promotion menu, undo/redo, Reset, a checkmate (Test Check), the status text.
     - [ ] 6. GitHub release: push first, then Releases → Draft a new release → tag `v0.1.0` (created on publish) → title (e.g. "v0.1.0 – playable demo") → notes (what works, known limits, how to install: Android "install unknown apps", Windows SmartScreen "More info → Run anyway" because the exe isn't signed) → attach `Chess.apk`, `Chess.exe` and `CREDITS.md` → tick "Set as a pre-release" → Publish. Claude can draft the notes.
+    - [x] Demo GIFs (9 Dec): recorded with OBS, turned into GIFs with ScreenToGif, saved as `docs/Chess-1.gif` to `Chess-4.gif` (1920 × 1080, under 3.1 MB each; `docs/` has a `.gdignore`). The README shows them with a caption each: standard chess and checkmate at the top, check rules and promotion under "What works", the 4-player board under "Variants included". A file name with brackets, like `Chess(1).gif`, breaks a Markdown image link.
   - [x] **Speed on the phone:** tested 7 Dec on a low-end phone: nothing slow and no visual bugs.
   - [x] App icon: the rook (`icon.svg`, 7 Dec).
 

@@ -4,6 +4,10 @@ Chess made in Godot, built so that rule variants are easy to add. A variant is a
 
 > **Status: playable demo.** Standard chess plays by the full rules except the draw rules (see [Known limits](#known-limits)). A 4-player board is included, still using the 2-player rules.
 
+*Standard chess: tap a piece to see its moves, and the text shows whose turn it is. Scholar's mate ends the game: "Checkmate! Black loses".*
+
+![Playing standard chess: moves shown as dots, the turn shown in text, and Scholar's mate ending in checkmate](docs/Chess-1.gif)
+
 ## What works
 
 - **All standard moves:** every piece, castling, en passant, and promotion with a choice of piece.
@@ -14,18 +18,30 @@ Chess made in Godot, built so that rule variants are easy to add. A variant is a
 - **Variant menu:** every variant in the `variants/` folder shows up automatically.
 - **Desktop and Android:** tap works like click; tested on a low-end phone.
 
+*Test Check: the king can't castle short, because the knight attacks the square it would cross, but castling long works. The bishop is pinned to the king, so it has no moves at all.*
+
+![The Test Check variant: the king's moves leave out the attacked square and short castling, long castling works, and the pinned bishop has no moves](docs/Chess-2.gif)
+
+*Promotion: when a pawn reaches the end, a menu asks what it becomes. Undo goes back so the same move can be tried as a queen, bishop or knight.*
+
+![A pawn reaching the last row and becoming a queen, a bishop and a knight in turn, using Undo in between](docs/Chess-4.gif)
+
 ## Variants included
 
 | Variant | What it shows |
 | --- | --- |
 | Standard Chess | Normal chess |
-| 4 Player Chess (Standard-Rules) | A 14 × 14 board with the corners cut and four sides moving in four directions. Uses the 2-player rules for now |
+| 4 Player Chess (2P-Rules) | A 14 × 14 board with the corners cut and four sides moving in four directions. Uses the 2-player rules for now |
 | Test Check | A small position for testing pins, check and castling through check |
 | Test No Pawns | Standard chess without pawns: an open board for testing how pieces move |
 | Test Only Knights | One knight each and no kings: was used to time how fast the board updates |
 | Test File Size (No-Rules) | A variant with no rules set: the game refuses to start it and says so |
 
 The test variants are kept on purpose: they're how each rule was checked while building it.
+
+*4 Player Chess: each side's pawns move in their own direction, and turns go Red → Blue → Yellow → Green.*
+
+![The 4-player board: red, blue, yellow and green pawns each moving in their own direction, one side after another](docs/Chess-3.gif)
 
 ## How to play
 
